@@ -1,3 +1,8 @@
+﻿from sensorlab.comparison import (
+    common_numeric_columns,
+    compare_column,
+)
+from sensorlab.export import export_csv, generate_report
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -96,12 +101,14 @@ cleaned = clean_data(
     missing_method=methods[selected_method],
 )
 
-tab1, tab2, tab3, tab4 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
     [
         "原始数据",
         "数据清洗",
         "统计分析",
         "信号处理与可视化",
+        "实验对比",
+        "结果导出",
     ]
 )
 
@@ -251,3 +258,136 @@ with tab4:
             st.dataframe(cleaned.loc[outliers])
         else:
          st.success("未检测到异常值。")
+with tab5:
+    st.subheader("多组实验数据对比")
+
+    second_file = st.file_uploader(
+        "上传第二组实验数据",
+        type=["csv"],
+        key="comparison_file",
+    )
+
+    if second_file is None:
+        st.info("请上传实验B的CSV文件。")
+
+    else:
+        try:
+            second_data = load_csv(second_file.getvalue())
+        except ValueError as exc:
+            st.error(str(exc))
+
+        else:
+            second_cleaned = clean_data(
+                second_data,
+                remove_duplicates=remove_duplicates,
+                missing_method=methods[selected_method],
+            )
+
+            common = common_numeric_columns(
+                cleaned, second_cleaned
+            )
+
+            if not common:
+                st.warning("两组数据没有共同的数值列。")
+
+            else:
+                compare_variable = st.selectbox(
+                    "选择对比变量",
+                    common,
+                    key="compare_variable",
+                )
+
+                fig_compare = go.Figure()
+
+                if (
+                    "Time" in cleaned.columns
+                    and "Time" in second_cleaned.columns
+                ):
+                    x1 = cleaned["Time"]
+                    x2 = second_cleaned["Time"]
+                    axis_name = "Time"
+                else:
+                    x1 = cleaned.index
+                    x2 = second_cleaned.index
+                    axis_name = "数据序号"
+
+                fig_compare.add_trace(
+                    go.Scatter(
+                        x=x1,
+                        y=cleaned[compare_variable],
+                        mode="lines+markers",
+                        name="实验A",
+                        line=dict(color="#2563eb"),
+                    )
+                )
+
+                fig_compare.add_trace(
+                    go.Scatter(
+                        x=x2,
+                        y=second_cleaned[compare_variable],
+                        mode="lines+markers",
+                        name="实验B",
+                        line=dict(color="#ea580c"),
+                    )
+                )
+
+                fig_compare.update_layout(
+                    title=f"{compare_variable} 实验对比",
+                    xaxis_title=axis_name,
+                    yaxis_title=compare_variable,
+                    template="plotly_white",
+                )
+
+                st.plotly_chart(fig_compare)
+
+                st.subheader("统计指标对比")
+
+                comparison_result = compare_column(
+                    cleaned,
+                    second_cleaned,
+                    compare_variable,
+                )
+
+                st.dataframe(comparison_result)
+
+                st.download_button(
+                    "下载实验对比结果",
+                    data=export_csv(
+                        comparison_result,
+                        include_index=True,
+                    ),
+                    file_name="comparison_result.csv",
+                    mime="text/csv",
+)
+with tab6:
+    st.subheader("分析结果导出")
+
+    st.download_button(
+        "下载清洗后的数据",
+        data=export_csv(cleaned),
+        file_name="cleaned_data.csv",
+        mime="text/csv",
+    )
+
+    st.download_button(
+        "下载统计分析结果",
+        data=export_csv(
+            describe_numeric(cleaned),
+            include_index=True,
+        ),
+        file_name="statistics.csv",
+        mime="text/csv",
+    )
+
+    report = generate_report(data, cleaned)
+
+    st.subheader("实验报告预览")
+
+    st.markdown(report)
+
+    st.download_button(
+        "下载实验数据分析报告",
+        data=report,
+        file_name="sensorlab_report.md",
+        mime="text/markdown",
+    )
