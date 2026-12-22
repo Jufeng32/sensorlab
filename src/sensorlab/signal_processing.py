@@ -11,9 +11,7 @@ def moving_average(
     if window < 1:
         raise ValueError("窗口大小必须大于0。")
 
-    values = signal.astype(float).replace(
-        [np.inf, -np.inf], np.nan
-    )
+    values = signal.astype(float).replace([np.inf, -np.inf], np.nan)
 
     return values.rolling(
         window=window,
@@ -30,9 +28,7 @@ def detect_outliers(
     if multiplier <= 0:
         raise ValueError("IQR系数必须大于0。")
 
-    values = signal.astype(float).replace(
-        [np.inf, -np.inf], np.nan
-    )
+    values = signal.astype(float).replace([np.inf, -np.inf], np.nan)
 
     q1 = values.quantile(0.25)
     q3 = values.quantile(0.75)

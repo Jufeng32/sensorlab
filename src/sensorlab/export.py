@@ -9,9 +9,7 @@ def export_csv(
 ) -> bytes:
     """将数据转换为CSV文件内容。"""
 
-    return data.to_csv(
-        index=include_index
-    ).encode("utf-8-sig")
+    return data.to_csv(index=include_index).encode("utf-8-sig")
 
 
 def generate_report(

@@ -7,18 +7,11 @@ def common_numeric_columns(
 ) -> list[str]:
     """获取两组实验数据中共同的数值列。"""
 
-    columns1 = data1.select_dtypes(
-        include="number"
-    ).columns
+    columns1 = data1.select_dtypes(include="number").columns
 
-    columns2 = data2.select_dtypes(
-        include="number"
-    ).columns
+    columns2 = data2.select_dtypes(include="number").columns
 
-    return [
-        column for column in columns1
-        if column in columns2
-    ]
+    return [column for column in columns1 if column in columns2]
 
 
 def compare_column(
@@ -60,8 +53,6 @@ def compare_column(
         ],
     )
 
-    result["差值(B-A)"] = (
-        result["实验B"] - result["实验A"]
-    )
+    result["差值(B-A)"] = result["实验B"] - result["实验A"]
 
     return result.round(4)

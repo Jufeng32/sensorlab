@@ -13,9 +13,7 @@ def load_csv(content: bytes) -> pd.DataFrame:
         data = pd.read_csv(BytesIO(content))
     except UnicodeDecodeError:
         try:
-            data = pd.read_csv(
-                BytesIO(content), encoding="gb18030"
-            )
+            data = pd.read_csv(BytesIO(content), encoding="gb18030")
         except (
             UnicodeDecodeError,
             pd.errors.ParserError,

@@ -17,9 +17,7 @@ def clean_data(
         result = result.dropna()
 
     elif missing_method in ("mean", "median"):
-        numeric_columns = result.select_dtypes(
-            include="number"
-        ).columns
+        numeric_columns = result.select_dtypes(include="number").columns
 
         numeric_data = result[numeric_columns]
 

@@ -1,19 +1,18 @@
-﻿from sensorlab.comparison import (
-    common_numeric_columns,
-    compare_column,
-)
-from sensorlab.export import export_csv, generate_report
 import plotly.graph_objects as go
 import streamlit as st
 
 from sensorlab.cleaning import clean_data
+from sensorlab.comparison import (
+    common_numeric_columns,
+    compare_column,
+)
 from sensorlab.data_io import load_csv
+from sensorlab.export import export_csv, generate_report
 from sensorlab.signal_processing import (
     detect_outliers,
     moving_average,
 )
 from sensorlab.statistics import describe_numeric
-
 
 st.set_page_config(
     page_title="SensorLab",
@@ -149,9 +148,7 @@ with tab3:
 with tab4:
     st.subheader("信号处理与数据可视化")
 
-    numeric_columns = cleaned.select_dtypes(
-        include="number"
-    ).columns.tolist()
+    numeric_columns = cleaned.select_dtypes(include="number").columns.tolist()
 
     if cleaned.empty or not numeric_columns:
         st.warning("没有可用于分析的数值数据。")
@@ -201,7 +198,7 @@ with tab4:
                 y=signal,
                 mode="lines+markers",
                 name="原始信号",
-                line=dict(color="#2563eb"),
+                line={"color": "#2563eb"},
             )
         )
 
@@ -211,7 +208,7 @@ with tab4:
                 y=smoothed,
                 mode="lines",
                 name="平滑信号",
-                line=dict(color="#16a34a", dash="dash"),
+                line={"color": "#16a34a", "dash": "dash"},
             )
         )
 
@@ -221,7 +218,7 @@ with tab4:
                 y=signal[outliers],
                 mode="markers",
                 name="异常值",
-                marker=dict(color="#ef4444", size=12),
+                marker={"color": "#ef4444", "size": 12},
             )
         )
 
@@ -257,7 +254,7 @@ with tab4:
         if outliers.any():
             st.dataframe(cleaned.loc[outliers])
         else:
-         st.success("未检测到异常值。")
+            st.success("未检测到异常值。")
 with tab5:
     st.subheader("多组实验数据对比")
 
@@ -283,9 +280,7 @@ with tab5:
                 missing_method=methods[selected_method],
             )
 
-            common = common_numeric_columns(
-                cleaned, second_cleaned
-            )
+            common = common_numeric_columns(cleaned, second_cleaned)
 
             if not common:
                 st.warning("两组数据没有共同的数值列。")
@@ -299,10 +294,7 @@ with tab5:
 
                 fig_compare = go.Figure()
 
-                if (
-                    "Time" in cleaned.columns
-                    and "Time" in second_cleaned.columns
-                ):
+                if "Time" in cleaned.columns and "Time" in second_cleaned.columns:
                     x1 = cleaned["Time"]
                     x2 = second_cleaned["Time"]
                     axis_name = "Time"
@@ -317,7 +309,7 @@ with tab5:
                         y=cleaned[compare_variable],
                         mode="lines+markers",
                         name="实验A",
-                        line=dict(color="#2563eb"),
+                        line={"color": "#2563eb"},
                     )
                 )
 
@@ -327,7 +319,7 @@ with tab5:
                         y=second_cleaned[compare_variable],
                         mode="lines+markers",
                         name="实验B",
-                        line=dict(color="#ea580c"),
+                        line={"color": "#ea580c"},
                     )
                 )
 
@@ -358,7 +350,7 @@ with tab5:
                     ),
                     file_name="comparison_result.csv",
                     mime="text/csv",
-)
+                )
 with tab6:
     st.subheader("分析结果导出")
 
