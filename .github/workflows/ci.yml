@@ -1,0 +1,33 @@
+name: SensorLab CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.15"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Run tests
+        run: uv run pytest --cov=sensorlab --cov-report=term-missing
+
+      - name: Check code quality
+        run: uv run ruff check .
+
+      - name: Check code formatting
+        run: uv run ruff format --check .
