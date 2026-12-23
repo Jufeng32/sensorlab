@@ -117,6 +117,18 @@ sensorlab/
 ```
 
 ## 测试与代码检查
+本地测试结果：
+
+- Pytest：21 项测试全部通过。
+- 核心模块的语句覆盖率：94%。
+- Ruff 静态检查：全部通过。
+- Ruff 格式检查：11 个文件均符合要求。
+
+目前测试主要覆盖数据处理和分析模块，
+尚未对 Streamlit 界面进行自动化测试。
+
+项目已配置 GitHub Actions，实现自动化测试和代码检查，
+并完成了 Docker 镜像构建与本地运行验证。
 
 运行自动化测试：
 
@@ -180,3 +192,6 @@ uv run ruff format --check .
 ## 作者
 
 Jufeng32
+## 开源许可证
+
+本项目采用 MIT License，具体内容见 [LICENSE](LICENSE) 文件。
